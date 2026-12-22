@@ -16,6 +16,8 @@ const usage = `usage:
   cnw turn-end --session ID [--cwd DIR] [--error]
                            the agent finished; final reply on stdin picks done/done_question
   cnw play CATEGORY        play a category's configured sound now
+  cnw mute [DURATION]      silence scheduled sounds (e.g. 45m, 2h) or until unmuted; visuals stay on
+  cnw unmute               turn scheduled sounds back on
   cnw init                 write the default config file if none exists
   cnw voices [play ID [CATEGORY]]
                            list the bundled voices, or hear one; kokoro_voice picks one
@@ -45,6 +47,10 @@ func main() {
 		os.Exit(runResolve(os.Args[2:]))
 	case "turn-end":
 		os.Exit(runTurnEnd(os.Args[2:], os.Stdin))
+	case "mute":
+		os.Exit(runMute(os.Args[2:]))
+	case "unmute":
+		os.Exit(runUnmute(os.Args[2:]))
 	case "init":
 		os.Exit(runInit())
 	case "voices":

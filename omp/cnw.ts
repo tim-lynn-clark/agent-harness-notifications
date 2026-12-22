@@ -17,6 +17,8 @@ const IDLE_REMINDER_MS = 60_000;
 const USER_COMMANDS = [
   { name: "doctor", description: "Check the cnw setup (config, clips, audio player, spoken names, macOS visual signal) and show recent sound events" },
   { name: "play", description: "Play a category's configured sound: /cnw:play CATEGORY" },
+  { name: "mute", description: "Silence cnw's sounds (visual signals stay on): /cnw:mute [DURATION], e.g. 45m or 2h; no duration mutes until /cnw:unmute" },
+  { name: "unmute", description: "Turn cnw's sounds back on after /cnw:mute" },
   { name: "init", description: "Write the default cnw config file if none exists" },
   { name: "voices", description: "List the bundled voices, or hear one: /cnw:voices [play ID [CATEGORY]]" },
   { name: "kokoro", description: "Spoken names in the clips' voice: /cnw:kokoro install [--from DIR] | urls | remove" },

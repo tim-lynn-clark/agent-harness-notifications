@@ -130,6 +130,12 @@ func runFire(args []string) {
 		return
 	}
 
+	// Muted: the prompt still counts as notified and the session stays
+	// waiting for the visual signal, so unmuting doesn't replay a backlog.
+	if muted, _ := st.Muted(time.Now()); muted {
+		rec.Outcome = "muted"
+		return
+	}
 	backend, err := audio.Detect(runtime.GOOS, exec.LookPath)
 	if err != nil {
 		rec.Outcome = err.Error()
