@@ -16,7 +16,7 @@ const usage = `usage:
   cnw turn-end --session ID [--cwd DIR] [--error]
                            the agent finished; final reply on stdin picks done/done_question
   cnw play CATEGORY        play a category's configured sound now
-  cnw mute [DURATION]      silence scheduled sounds (e.g. 45m, 2h) or until unmuted; visuals stay on
+  cnw mute [DURATION]      silence scheduled sounds (e.g. 45 minutes, 45m, 2h) or until unmuted; visuals stay on
   cnw unmute               turn scheduled sounds back on
   cnw init                 write the default config file if none exists
   cnw voices [play ID [CATEGORY]]
