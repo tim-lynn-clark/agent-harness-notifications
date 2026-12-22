@@ -15,7 +15,10 @@ func TestParseMuteArgs(t *testing.T) {
 	if until, err := parseMuteArgs([]string{"1h30m"}, now); err != nil || !until.Equal(now.Add(90*time.Minute)) {
 		t.Fatalf("1h30m = %v, %v", until, err)
 	}
-	for _, bad := range [][]string{{"soon"}, {"0s"}, {"-5m"}, {"5m", "extra"}} {
+	if until, err := parseMuteArgs([]string{"60"}, now); err != nil || !until.Equal(now.Add(time.Hour)) {
+		t.Fatalf("bare 60 = %v, %v; want 60 minutes", until, err)
+	}
+	for _, bad := range [][]string{{"soon"}, {"0s"}, {"-5m"}, {"0"}, {"-5"}, {"1.5"}, {"5m", "extra"}} {
 		if _, err := parseMuteArgs(bad, now); err == nil {
 			t.Errorf("%q: want an error", bad)
 		}

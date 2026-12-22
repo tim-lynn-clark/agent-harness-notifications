@@ -269,7 +269,7 @@ not a concern.
 | `cnw hook` | Read one event JSON from stdin; classify (§5); update state (§6); spawn `cnw fire` when a sound is due. Always exits 0 and writes nothing to stdout, so it never emits a hook decision. |
 | `cnw fire --session ID --seq N --category C --delay MS` | Internal. Detached. Sleeps; when `seq` > 0, a read-only check logs `cancelled` and stops if the prompt is no longer pending, without waiting for the lock; then takes the global playback lock, re-checks pending state and enforces cooldown under it (`app.Claim`), and plays the sound. |
 | `cnw play CATEGORY` | Play a category's configured sound now, ignoring delay and cooldown. For tuning the mapping. |
-| `cnw mute [DURATION]` | Mute scheduled sounds for every session, for a positive Go duration (`45m`, `1h30m`) or, without one, until `cnw unmute` (§8.4 `mute`). Replaces any earlier mute. |
+| `cnw mute [DURATION]` | Mute scheduled sounds for every session, for a positive Go duration (`45m`, `1h30m`) or whole number of minutes (`45`), or, without one, until `cnw unmute` (§8.4 `mute`). Replaces any earlier mute. |
 | `cnw unmute` | End a mute; not muted is not an error. |
 | `cnw init` | Write the default config if none exists. |
 | `cnw notify CATEGORY --session ID [--cwd DIR] [--pending] [--after MS]` | Direct signal (§13). Schedules the category's sound after `MS` + `delay_ms`; `--pending` first registers it as the session's prompt so `resolve` cancels it. `--cwd` enables the project announcement (announcement design §9). |

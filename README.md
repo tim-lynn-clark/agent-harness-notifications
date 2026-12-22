@@ -329,7 +329,7 @@ In a meeting, mute every agent's sounds with one command; they come back on thei
 duration, or with `/cnw:unmute`:
 
 ```text
-/cnw:mute 45m         # or 2h, 1h30m; no duration mutes until /cnw:unmute
+/cnw:mute 45          # minutes; or 45m, 2h, 1h30m; no duration mutes until /cnw:unmute
 /cnw:unmute
 ```
 
