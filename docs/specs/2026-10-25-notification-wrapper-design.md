@@ -269,6 +269,8 @@ not a concern.
 | `cnw hook` | Read one event JSON from stdin; classify (§5); update state (§6); spawn `cnw fire` when a sound is due. Always exits 0 and writes nothing to stdout, so it never emits a hook decision. |
 | `cnw fire --session ID --seq N --category C --delay MS` | Internal. Detached. Sleeps; when `seq` > 0, a read-only check logs `cancelled` and stops if the prompt is no longer pending, without waiting for the lock; then takes the global playback lock, re-checks pending state and enforces cooldown under it (`app.Claim`), and plays the sound. |
 | `cnw play CATEGORY` | Play a category's configured sound now, ignoring delay and cooldown. For tuning the mapping. |
+| `cnw mute [DURATION]` | Mute scheduled sounds for every session, for a positive Go duration (`45m`, `1h30m`) or, without one, until `cnw unmute` (§8.4 `mute`). Replaces any earlier mute. |
+| `cnw unmute` | End a mute; not muted is not an error. |
 | `cnw init` | Write the default config if none exists. |
 | `cnw notify CATEGORY --session ID [--cwd DIR] [--pending] [--after MS]` | Direct signal (§13). Schedules the category's sound after `MS` + `delay_ms`; `--pending` first registers it as the session's prompt so `resolve` cancels it. `--cwd` enables the project announcement (announcement design §9). |
 | `cnw resolve --session ID` | Direct signal. Clears the session's pending prompt and its visual attention. |
@@ -276,7 +278,7 @@ not a concern.
 | `cnw voices [play ID [CATEGORY]]` | List the bundled voices or hear one ([voice selection design](2026-10-29-voice-selection-design.md)). |
 | `cnw kokoro install [--from DIR] \| urls \| remove` | Opt-in Kokoro engine for spoken names ([Kokoro names design](2026-10-29-kokoro-names-design.md)). |
 | `cnw visual …` | Opt-in macOS visual signal ([visual attention design](2026-10-31-visual-attention-design.md) §8). |
-| `cnw doctor` | Report: Claude Code version (≥ 2.1.288), config path and validation errors, the bundled voice, each configured sound file's existence, the announcement mode and what speaks names, audio backend found, Windows Git Bash presence, the Orca sound reminder inside Orca, the macOS visual checks (visual design §9), and the last 20 classified events. |
+| `cnw doctor` | Report: Claude Code version (≥ 2.1.288), config path and validation errors, the bundled voice, each configured sound file's existence, the announcement mode and what speaks names, audio backend found, whether sounds are muted, Windows Git Bash presence, the Orca sound reminder inside Orca, the macOS visual checks (visual design §9), and the last 20 classified events. |
 
 Packages:
 
@@ -302,6 +304,11 @@ shell would read a different directory than the hooks write.
   stay distinguishable. `cnw fire` waits at most 15 s for the lock, then drops the sound (15 s covers
   a full clip plus spoken name; see the announcement design §5); it still marks the session waiting
   for the visual signal, as on cooldown ([visual attention design](2026-10-31-visual-attention-design.md) §4.2).
+- `mute` — present while sounds are muted: `on` (until `cnw unmute`) or an RFC 3339 end time.
+  `cnw fire` checks it after `app.Claim` returns play: when muted it logs outcome `muted` and plays
+  nothing. The prompt is still claimed and the session still marked waiting, so the visual signal
+  shows it and unmuting replays nothing. An expired or unreadable file means not muted. `cnw play`
+  and `cnw voices play` ignore it; `cnw doctor` reports it as WARN.
 - `events.log` — JSON Lines: timestamp, `hook_event_name`, `session_id`, `cwd`, category or
   `ignored`/`cancel`, play outcome, and `ORCA_WORKTREE_ID` / `ORCA_PANE_KEY` when present. Rotated at
   1 MiB, keeping one previous file. Message text is not logged.
@@ -310,16 +317,16 @@ shell would read a different directory than the hooks write.
 
 The plugin never puts `cnw` on `PATH`, so running it by hand needs the launcher's full path. Both
 agents instead get a slash command for each command a user runs: `/cnw:doctor`, `/cnw:play`,
-`/cnw:init`, `/cnw:voices`, `/cnw:kokoro`, `/cnw:visual`, taking the same arguments. `hook`,
+`/cnw:init`, `/cnw:voices`, `/cnw:kokoro`, `/cnw:visual`, `/cnw:mute`, `/cnw:unmute`, taking the same arguments. `hook`,
 `notify`, `resolve`, `turn-end` and `fire` are the agents' own and get none.
 
 - **Claude Code:** one skill per command, `skills/<command>/SKILL.md`, named `/cnw:<command>` from
   the plugin name. They must be skills: Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` only in
   plugin skills. `disable-model-invocation: true` keeps Claude from running them unasked.
-  - `doctor`, `init`, `play`, `voices` inject `` !`"${CLAUDE_PLUGIN_ROOT}/bin/cnw" <command> … || true` ``,
+  - `doctor`, `init`, `play`, `voices`, `mute`, `unmute` inject `` !`"${CLAUDE_PLUGIN_ROOT}/bin/cnw" <command> … || true` ``,
     and `allowed-tools` pre-approves exactly that invocation: `play` and `voices` take arguments, so
     they append `$ARGUMENTS` and list both `Bash("${CLAUDE_PLUGIN_ROOT}/bin/cnw" <command>)` and
-    `Bash(… <command> *)`; `doctor` and `init` take none and list only the first. An injected
+    `Bash(… <command> *)` (so does `mute`); `doctor`, `init` and `unmute` take none and list only the first. An injected
     command that no rule allows aborts the skill instead of prompting.
   - The launcher path is quoted: install paths can contain spaces (a Windows user name, for
     example), and v0.4.4's unquoted doctor skill failed on them.
@@ -331,7 +338,7 @@ agents instead get a slash command for each command a user runs: `/cnw:doctor`, 
     tells Claude to run the command once with the Bash tool, pre-approved the same way.
   - Each skill sets `enabled: false`, which Claude Code ignores and omp honours. Without it omp
     also lists them as `/skill:<command>`, which would hand the model the unexpanded text.
-- **omp:** `omp/cnw.ts` registers `cnw:<command>` for the same six with `pi.registerCommand`. It
+- **omp:** `omp/cnw.ts` registers `cnw:<command>` for the same eight with `pi.registerCommand`. It
   splits the typed arguments into words (double or single quotes group words; a leading unquoted
   `~` becomes the home directory, as in a shell), runs the binary in the session's cwd, and posts
   the command line plus stdout and stderr (decoded as UTF-8) as a displayed `cnw.command` custom

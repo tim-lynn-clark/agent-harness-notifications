@@ -134,6 +134,8 @@ Every `cnw` command this README asks you to run has a slash command with the sam
 |---|---|
 | `/cnw:doctor` | `cnw doctor` |
 | `/cnw:play CATEGORY` | `cnw play CATEGORY` |
+| `/cnw:mute [DURATION]` | `cnw mute …` |
+| `/cnw:unmute` | `cnw unmute` |
 | `/cnw:init` | `cnw init` |
 | `/cnw:voices [play ID [CATEGORY]]` | `cnw voices …` |
 | `/cnw:kokoro install [--from DIR] \| urls \| remove` | `cnw kokoro …` |
@@ -320,6 +322,27 @@ to its own binary when the one recorded there is missing or older; a newer recor
 alone. `cnw doctor` reports whether the host is running, and says so when the LaunchAgent runs
 another install's binary or one that no longer exists. After *Quit visuals* in the orb's menu, the
 host stays stopped until `cnw visual install` or the next login.
+
+## Muting and volume
+
+In a meeting, mute every agent's sounds with one command; they come back on their own after the
+duration, or with `/cnw:unmute`:
+
+```text
+/cnw:mute 45m         # or 2h, 1h30m; no duration mutes until /cnw:unmute
+/cnw:unmute
+```
+
+The mute covers every session and both agents. A muted sound still counts as delivered, so
+unmuting doesn't replay a backlog, and the visual signal (macOS) still shows waiting sessions.
+`cnw play` and `cnw voices play` still play, since you asked for them. `/cnw:doctor` shows a WARN
+line while sounds are muted.
+
+To make the clips quieter all the time, set `volume` in the config file (see
+[Configure](#configure)); `0.3` to `0.5` sits well below most call audio. `volume` scales the clip
+relative to your system volume, so it needs a player that supports it: `afplay` (macOS), `pw-play`
+or `paplay` (Linux and WSL). On WSL without `paplay`, run `sudo apt-get install -y
+pulseaudio-utils`; `/cnw:doctor` says when the player ignores `volume`.
 
 ## Configure
 

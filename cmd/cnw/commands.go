@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/tim-lynn-clark/agent-harness-notifications/internal/announce"
 	"github.com/tim-lynn-clark/agent-harness-notifications/internal/audio"
@@ -148,6 +149,12 @@ func runDoctor() int {
 		report("OK", "audio backend %s (volume not supported)", b.Name)
 	} else {
 		report("OK", "audio backend %s", b.Name)
+	}
+
+	if st, err := openStore(); err == nil {
+		if muted, _ := st.Muted(time.Now()); muted {
+			report("WARN", "%s", muteStatus(st, time.Now()))
+		}
 	}
 
 	if runtime.GOOS == "windows" {

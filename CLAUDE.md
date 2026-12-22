@@ -10,10 +10,10 @@ User-facing behaviour is in `README.md`.
 
 | Path | What |
 |---|---|
-| `cmd/cnw/` | CLI entry points: `hook`, `notify`, `resolve`, `turn-end`, `play`, `init`, `voices`, `kokoro`, `visual`, `doctor` (usage in `main.go`) |
+| `cmd/cnw/` | CLI entry points: `hook`, `notify`, `resolve`, `turn-end`, `play`, `mute`, `unmute`, `init`, `voices`, `kokoro`, `visual`, `doctor` (usage in `main.go`) |
 | `internal/` | `event` (hook payload), `classify` (event → category, no I/O), `category` (categories and defaults), `app` (applies events to state; `Claim` decides whether a scheduled sound plays), `state` (session state, event log), `config` (TOML), `audio` (players), `label` + `announce` (spoken project names, chimes), `kokoro` (opt-in Kokoro engine install, name synthesis, loudness levelling), `wav` (16-bit mono WAV), `jump` (finds and focuses a session's terminal), `visual` (snapshot, embedded JXA host: `host.js` (windows, glow, halo, orb, critter dispatcher) and `critters.js` (the six critters), joined into one script; LaunchAgent) |
 | `hooks/hooks.json` | Claude Code hooks; every handler runs `bin/cnw hook` async |
-| `skills/<command>/SKILL.md` | `/cnw:doctor`, `play`, `init`, `voices`, `kokoro`, `visual` in Claude Code; omp's are registered in `omp/cnw.ts` (spec §8.5) |
+| `skills/<command>/SKILL.md` | `/cnw:doctor`, `play`, `mute`, `unmute`, `init`, `voices`, `kokoro`, `visual` in Claude Code; omp's are registered in `omp/cnw.ts` (spec §8.5) |
 | `omp/cnw.ts` | omp extension; drives `cnw notify/resolve/turn-end` and registers the `/cnw:*` commands (declared in `package.json`) |
 | `bin/cnw` | POSIX sh launcher that picks `bin/<os>-<arch>/cnw` |
 | `sounds/<voice>/*.wav` | Bundled default clips, one directory per Kokoro voice (`kokoro_voice` picks one), one clip per category |
